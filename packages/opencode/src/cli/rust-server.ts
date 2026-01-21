@@ -12,7 +12,7 @@ export type RustServerHandle = {
   stop: () => Promise<void>
 }
 
-type StartOptions = Pick<NetworkOptions, "hostname" | "port" | "cors">
+type StartOptions = Pick<NetworkOptions, "hostname" | "port"> & { cors?: string | string[] }
 
 const STARTUP_TIMEOUT_MS = 120_000
 
@@ -55,7 +55,8 @@ async function spawnRustServer(opts: StartOptions): Promise<RustServerHandle> {
     ...process.env,
     OPENCODE_RUST_PORT_FILE: portFile,
   }
-  const corsArgs = (opts.cors ?? []).flatMap((value) => ["--cors", value])
+  const corsList = Array.isArray(opts.cors) ? opts.cors : opts.cors ? [opts.cors] : []
+  const corsArgs = corsList.flatMap((value) => ["--cors", value])
   let cmd: string[]
   if (Flag.OPENCODE_RUST_SERVER_BIN) {
     const binPath = path.resolve(Flag.OPENCODE_RUST_SERVER_BIN)
