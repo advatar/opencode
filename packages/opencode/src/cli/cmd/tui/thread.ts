@@ -9,6 +9,7 @@ import { Log } from "@/util/log"
 import { withNetworkOptions, resolveNetworkOptions } from "@/cli/network"
 import type { Event } from "@opencode-ai/sdk/v2"
 import type { EventSource } from "./context/sdk"
+import { Flag } from "@/flag/flag"
 
 declare global {
   const OPENCODE_WORKER_PATH: string
@@ -133,6 +134,10 @@ export const TuiThreadCommand = cmd({
       // Start HTTP server for external access
       const server = await client.call("server", networkOpts)
       url = server.url
+      if (Flag.OPENCODE_RUST_SERVER) {
+        customFetch = createWorkerFetch(client)
+        events = createEventSource(client)
+      }
     } else {
       // Use direct RPC communication (no HTTP)
       url = "http://opencode.internal"

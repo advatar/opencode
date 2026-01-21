@@ -6,6 +6,8 @@ import { ACP } from "@/acp/agent"
 import { Server } from "@/server/server"
 import { createOpencodeClient } from "@opencode-ai/sdk/v2"
 import { withNetworkOptions, resolveNetworkOptions } from "../network"
+import { startRustServer } from "../rust-server"
+import { Flag } from "@/flag/flag"
 
 const log = Log.create({ service: "acp-command" })
 
@@ -22,7 +24,7 @@ export const AcpCommand = cmd({
   handler: async (args) => {
     await bootstrap(process.cwd(), async () => {
       const opts = await resolveNetworkOptions(args)
-      const server = Server.listen(opts)
+      const server = Flag.OPENCODE_RUST_SERVER ? await startRustServer(opts) : Server.listen(opts)
 
       const sdk = createOpencodeClient({
         baseUrl: `http://${server.hostname}:${server.port}`,

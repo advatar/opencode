@@ -10,6 +10,7 @@ import { GlobalBus } from "@/bus/global"
 import { createOpencodeClient, type Event } from "@opencode-ai/sdk/v2"
 import type { BunWebSocketData } from "hono/bun"
 import { Flag } from "@/flag/flag"
+import { startRustServer, type RustServerHandle } from "@/cli/rust-server"
 
 await Log.init({
   print: process.argv.includes("--print-logs"),
@@ -38,6 +39,7 @@ GlobalBus.on("event", (event) => {
 })
 
 let server: Bun.Server<BunWebSocketData> | undefined
+let rustServer: RustServerHandle | undefined
 
 const eventStream = {
   abort: undefined as AbortController | undefined,
@@ -117,7 +119,18 @@ export const rpc = {
     }
   },
   async server(input: { port: number; hostname: string; mdns?: boolean; cors?: string[] }) {
-    if (server) await server.stop(true)
+    if (server) {
+      await server.stop(true)
+      server = undefined
+    }
+    if (rustServer) {
+      await rustServer.stop()
+      rustServer = undefined
+    }
+    if (Flag.OPENCODE_RUST_SERVER) {
+      rustServer = await startRustServer(input)
+      return { url: rustServer.url }
+    }
     server = Server.listen(input)
     return { url: server.url.toString() }
   },
@@ -139,6 +152,7 @@ export const rpc = {
     if (eventStream.abort) eventStream.abort.abort()
     await Instance.disposeAll()
     if (server) server.stop(true)
+    if (rustServer) await rustServer.stop()
   },
 }
 

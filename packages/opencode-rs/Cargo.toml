@@ -1,0 +1,24 @@
+[package]
+name = "opencode-server-rs"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Opt-in Rust HTTP server for OpenCode"
+
+[dependencies]
+async-stream = "0.3.5"
+axum = "0.7.5"
+base64 = "0.22.1"
+chrono = { version = "0.4.40", default-features = false, features = ["clock"] }
+clap = { version = "4.5.18", features = ["derive"] }
+directories = "5.0.1"
+futures-core = "0.3.30"
+percent-encoding = "2.3.1"
+reqwest = { version = "0.12.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1.0.210", features = ["derive"] }
+serde_json = "1.0.128"
+tokio = { version = "1.40.0", features = ["macros", "rt-multi-thread", "signal", "time", "process", "fs"] }
+tower-http = { version = "0.5.2", features = ["cors", "trace"] }
+tracing = "0.1.40"
+tracing-subscriber = { version = "0.3.18", features = ["env-filter", "fmt"] }
+ulid = "1.2.0"

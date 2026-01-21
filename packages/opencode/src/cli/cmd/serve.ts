@@ -2,6 +2,7 @@ import { Server } from "../../server/server"
 import { cmd } from "./cmd"
 import { withNetworkOptions, resolveNetworkOptions } from "../network"
 import { Flag } from "../../flag/flag"
+import { startRustServer } from "../rust-server"
 
 export const ServeCommand = cmd({
   command: "serve",
@@ -12,6 +13,13 @@ export const ServeCommand = cmd({
       console.log("Warning: OPENCODE_SERVER_PASSWORD is not set; server is unsecured.")
     }
     const opts = await resolveNetworkOptions(args)
+    if (Flag.OPENCODE_RUST_SERVER) {
+      const server = await startRustServer(opts)
+      console.log(`opencode server listening on http://${server.hostname}:${server.port}`)
+      await new Promise(() => {})
+      await server.stop()
+      return
+    }
     const server = Server.listen(opts)
     console.log(`opencode server listening on http://${server.hostname}:${server.port}`)
     await new Promise(() => {})
